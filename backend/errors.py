@@ -1,0 +1,2 @@
+class InbentaAPIError(Exception):
+    pass

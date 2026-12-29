@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17153f">
+    <title>GenAI Reporting</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body class="is-loading" aria-busy="true">
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <a class="brand" href="/" aria-label="AlphaNumeric GenAI Reporting home">
+            <img src="/static/alphalogo.png" alt="AlphaNumeric" class="brand-logo-full">
+          </a>
+          <button
+            type="button"
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+            aria-controls="sidebar"
+            aria-expanded="true"
+          >
+            <span class="sidebar-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="sidebar-section">
+          <nav aria-label="Main navigation">
+            <a class="nav-link" href="#overview" aria-label="Overview"><span aria-hidden="true">▦</span><span class="nav-label">Overview</span></a>
+            <a class="nav-link" href="#sessions" aria-label="Sessions"><span aria-hidden="true">◷</span><span class="nav-label">Sessions</span></a>
+            <a class="nav-link" href="#questions" aria-label="Questions &amp; Answers"><span aria-hidden="true">▤</span><span class="nav-label">Questions &amp; Answers</span></a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div>
+            <h1>Viiv GenAI Reporting</h1>
+          </div>
+          <label class="filter-label" for="environment-filter">
+            Environment
+            <select id="environment-filter">
+              <option value="all">All</option>
+              <option value="development">Development</option>
+              <option value="production">Production</option>
+            </select>
+          </label>
+        </header>
+
+        <section class="section-block" aria-labelledby="overview-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Reporting overview</p>
+              <h2 id="overview-heading">Overview</h2>
+            </div>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card">
+              <div class="metric-icon purple" aria-hidden="true">◷</div>
+              <div><p class="metric-label">Sessions</p><p class="metric-value" id="metric-sessions">—</p></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-icon blue" aria-hidden="true">▤</div>
+              <div><p class="metric-label">GenAI Questions</p><p class="metric-value" id="metric-queries">—</p></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-icon teal" aria-hidden="true">D</div>
+              <div><p class="metric-label">Development Q&amp;A</p><p class="metric-value" id="metric-development">—</p></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-icon amber" aria-hidden="true">P</div>
+              <div><p class="metric-label">Production Q&amp;A</p><p class="metric-value" id="metric-production">—</p></div>
+            </article>
+          </div>
+        </section>
+
+        <div id="status-message" class="status-message loading" role="status" aria-live="polite">
+          Loading session data…
+        </div>
+
+        <div class="analytics-grid">
+          <section class="panel analytics-panel" aria-labelledby="products-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Product interest</p>
+                <h2 id="products-heading">Most Queried Products</h2>
+              </div>
+            </div>
+            <div id="product-analytics" class="product-chart"></div>
+            <p class="empty-state hidden" id="products-empty">No product mentions found.</p>
+          </section>
+
+          <section class="panel analytics-panel" aria-labelledby="topics-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Question themes</p>
+                <h2 id="topics-heading">Common Query Topics</h2>
+              </div>
+            </div>
+            <div id="topic-analytics" class="analytics-list"></div>
+            <p class="empty-state hidden" id="topics-empty">No query topics found.</p>
+          </section>
+        </div>
+
+        <section class="panel" id="sessions" aria-labelledby="sessions-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Activity</p>
+              <h2 id="sessions-heading">Recent Sessions</h2>
+            </div>
+            <span class="panel-caption" id="session-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Session ID</th><th>Environment</th><th>GenAI Questions</th><th>Products</th><th>Topics</th><th>Latest Activity</th></tr>
+              </thead>
+              <tbody id="sessions-body"></tbody>
+            </table>
+          </div>
+          <p class="empty-state hidden" id="sessions-empty">No GenAI sessions found for this environment.</p>
+        </section>
+
+        <section class="panel questions-panel" id="questions" aria-labelledby="questions-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Conversations</p>
+              <h2 id="questions-heading">Questions &amp; Answers</h2>
+            </div>
+            <span class="panel-caption" id="query-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="qa-table">
+              <thead>
+                <tr>
+                  <th>Session</th><th>Date &amp; Time</th><th>Environment</th>
+                  <th>User Question</th><th>GenAI Answer</th>
+                </tr>
+              </thead>
+              <tbody id="questions-body"></tbody>
+            </table>
+          </div>
+          <p class="empty-state hidden" id="questions-empty">No GenAI questions found for this environment.</p>
+          <div class="pagination">
+            <span id="page-label">—</span>
+            <div class="pagination-buttons">
+              <button id="previous-page" type="button" disabled>Previous</button>
+              <button id="next-page" type="button" disabled>Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="page-loader" class="page-loader" role="status" aria-live="polite">
+      <div class="page-loader-card">
+        <span class="page-loader-spinner" aria-hidden="true"></span>
+        <span>Loading dashboard data…</span>
+      </div>
+    </div>
+  </body>
+</html>
